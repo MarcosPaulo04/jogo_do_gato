@@ -1,0 +1,1537 @@
+<?php?>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claws and Ashes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1a1a2e;
+            overflow: hidden;
+            color: #fff;
+        }
+
+        #menu-principal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #0f0f1e 0%, #2a1a2e 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        #menu-principal h1 {
+            font-size: 4rem;
+            color: #ff6b6b;
+            text-shadow: 0 0 20px rgba(255, 107, 107, 0.5);
+            margin-bottom: 50px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .menu-btn {
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            background: #ff6b6b;
+            border: none;
+            color: white;
+            cursor: pointer;
+            margin: 10px;
+            border-radius: 5px;
+            transition: all 0.3s;
+            font-family: 'Courier New', monospace;
+        }
+
+        .menu-btn:hover {
+            background: #ff5252;
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(255, 107, 107, 0.7);
+        }
+
+        #login-cadastro {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #2a2a3e;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+            z-index: 1001;
+            min-width: 400px;
+        }
+
+        #login-cadastro h2 {
+            margin-bottom: 20px;
+            color: #ff6b6b;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            font-size: 1rem;
+            border: 2px solid #ff6b6b;
+            background: #1a1a2e;
+            color: white;
+            border-radius: 5px;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #4ecdc4;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+        }
+
+        #game-canvas {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 3px solid #ff6b6b;
+            background: #000;
+        }
+
+        #hud {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            z-index: 100;
+        }
+
+        .hud-item {
+            margin: 5px 0;
+            font-size: 1.2rem;
+        }
+
+        #health-bar {
+            width: 200px;
+            height: 20px;
+            background: #333;
+            border: 2px solid #fff;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        #health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #ff5252);
+            transition: width 0.3s;
+        }
+
+        #menu-pausa {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            padding: 40px;
+            border-radius: 10px;
+            z-index: 200;
+            text-align: center;
+        }
+
+        .mensagem {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px 40px;
+            border-radius: 10px;
+            z-index: 999;
+            display: none;
+        }
+
+        .controls-info {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Menu Principal -->
+    <div id="menu-principal">
+        <h1>🐱 CLAWS AND ASHES ⚔️</h1>
+        <button class="menu-btn" onclick="mostrarLogin()">JOGAR</button>
+        <button class="menu-btn" onclick="mostrarControles()">CONTROLES</button>
+    </div>
+
+    <!-- Login/Cadastro -->
+    <div id="login-cadastro">
+        <h2 id="form-titulo">Login</h2>
+        <div class="form-group">
+            <label>Usuário:</label>
+            <input type="text" id="usuario" maxlength="50">
+        </div>
+        <div class="form-group">
+            <label>Senha:</label>
+            <input type="password" id="senha" maxlength="50">
+        </div>
+        <div class="btn-container">
+            <button class="btn btn-primary" onclick="fazerLogin()">Entrar</button>
+            <button class="btn btn-secondary" onclick="fazerCadastro()">Cadastrar</button>
+            <button class="btn" style="background: #666;" onclick="voltarMenu()">Voltar</button>
+        </div>
+    </div>
+
+    <!-- HUD do Jogo -->
+    <div id="hud">
+        <div class="hud-item">
+            <strong>Vida:</strong>
+            <div id="health-bar"><div id="health-fill" style="width: 100%;"></div></div>
+        </div>
+        <div class="hud-item">💰 Moedas: <span id="moedas-count">0</span></div>
+        <div class="hud-item">⭐ Pontos: <span id="pontos-count">0</span></div>
+        <div class="hud-item">📍 Nível: <span id="nivel-count">1</span></div>
+    </div>
+
+    <!-- Menu de Pausa -->
+    <div id="menu-pausa">
+        <h2>⏸️ PAUSA</h2>
+        <button class="menu-btn" onclick="continuarJogo()">Continuar</button>
+        <button class="menu-btn" onclick="reiniciarJogo()">Reiniciar</button>
+        <button class="menu-btn" onclick="voltarMenuPrincipal()">Menu Principal</button>
+    </div>
+
+    <!-- Controles Info -->
+    <div class="controls-info" id="controls-info">
+        <strong>Controles:</strong><br>
+        ← → = Mover | ↑/Espaço = Pular | Z/X = Atacar | P/ESC = Pausa
+    </div>
+
+    <!-- Mensagem -->
+    <div class="mensagem" id="mensagem"></div>
+
+    <!-- Canvas do Jogo -->
+    <canvas id="game-canvas" width="1000" height="600"></canvas>
+
+    <script>
+        // ============ CONFIGURAÇÃO E VARIÁVEIS GLOBAIS ============
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let gameState = 'menu'; // menu, playing, paused
+        let jogadorLogado = null;
+        let progressoJogo = null;
+
+        // Física
+        const GRAVITY = 1800;
+        const JUMP_FORCE = -600;
+        const MOVE_SPEED = 200;
+        const ATTACK_DURATION = 400;
+        const IFRAME_DURATION = 500;
+
+        // Game Loop
+        let lastTime = 0;
+        let animationId = null;
+
+        // ============ CLASSES DO JOGO ============
+
+        class Entity {
+            constructor(x, y, width, height) {
+                this.x = x;
+                this.y = y;
+                this.width = width;
+                this.height = height;
+                this.vx = 0;
+                this.vy = 0;
+                this.onGround = false;
+                this.health = 100;
+                this.maxHealth = 100;
+                this.facing = 1; // 1 = direita, -1 = esquerda
+                this.state = 'idle';
+                this.animFrame = 0;
+                this.animTimer = 0;
+                this.invincible = false;
+                this.invincibleTimer = 0;
+            }
+
+            update(deltaTime) {
+                // Gravidade
+                if (!this.onGround) {
+                    this.vy += GRAVITY * deltaTime;
+                }
+
+                // Movimento
+                this.x += this.vx * deltaTime;
+                this.y += this.vy * deltaTime;
+
+                // Animação
+                this.animTimer += deltaTime;
+                if (this.animTimer > 0.1) {
+                    this.animFrame = (this.animFrame + 1) % 8;
+                    this.animTimer = 0;
+                }
+
+                // Invencibilidade
+                if (this.invincible) {
+                    this.invincibleTimer -= deltaTime;
+                    if (this.invincibleTimer <= 0) {
+                        this.invincible = false;
+                    }
+                }
+            }
+
+            takeDamage(amount) {
+                if (this.invincible) return false;
+                
+                this.health -= amount;
+                this.invincible = true;
+                this.invincibleTimer = IFRAME_DURATION / 1000;
+                
+                if (this.health <= 0) {
+                    this.health = 0;
+                    this.state = 'dead';
+                }
+                return true;
+            }
+
+            draw(ctx) {
+                // Efeito de piscar quando invencível (mais rápido e menos transparente)
+                if (this.invincible && Math.floor(this.invincibleTimer * 20) % 2 === 0) {
+                    ctx.globalAlpha = 0.5;
+                }
+
+                ctx.save();
+                ctx.translate(this.x + this.width/2, this.y + this.height/2);
+                ctx.scale(this.facing, 1);
+                ctx.translate(-(this.x + this.width/2), -(this.y + this.height/2));
+                
+                this.drawSprite(ctx);
+                
+                ctx.restore();
+                
+                ctx.globalAlpha = 1.0;
+
+                // Barra de vida
+                if (this.health < this.maxHealth) {
+                    ctx.fillStyle = '#333';
+                    ctx.fillRect(this.x, this.y - 10, this.width, 5);
+                    ctx.fillStyle = '#ff6b6b';
+                    ctx.fillRect(this.x, this.y - 10, this.width * (this.health / this.maxHealth), 5);
+                }
+            }
+
+            drawSprite(ctx) {
+                // Será sobrescrito pelas subclasses
+            }
+        }
+
+        class Player extends Entity {
+            constructor(x, y) {
+                super(x, y, 48, 64);
+                this.attacking = false;
+                this.attackTimer = 0;
+                this.canDoubleJump = true;
+                this.hasDoubleJumped = false;
+            }
+
+            update(deltaTime) {
+                super.update(deltaTime);
+
+                // Ataque
+                if (this.attacking) {
+                    this.attackTimer -= deltaTime;
+                    if (this.attackTimer <= 0) {
+                        this.attacking = false;
+                        this.state = 'idle';
+                    }
+                }
+
+                // Estado baseado no movimento
+                if (!this.attacking) {
+                    if (!this.onGround) {
+                        this.state = 'jump';
+                    } else if (Math.abs(this.vx) > 10) {
+                        this.state = 'walk';
+                    } else {
+                        this.state = 'idle';
+                    }
+                }
+
+                // Reset double jump
+                if (this.onGround) {
+                    this.hasDoubleJumped = false;
+                }
+            }
+
+            attack() {
+                if (!this.attacking && this.state !== 'dead') {
+                    this.attacking = true;
+                    this.attackTimer = ATTACK_DURATION / 1000;
+                    this.state = 'attack';
+                    return true;
+                }
+                return false;
+            }
+
+            jump() {
+                if (this.onGround) {
+                    this.vy = JUMP_FORCE;
+                    this.onGround = false;
+                } else if (this.canDoubleJump && !this.hasDoubleJumped) {
+                    this.vy = JUMP_FORCE * 0.8;
+                    this.hasDoubleJumped = true;
+                }
+            }
+
+            drawSprite(ctx) {
+                // Gato guerreiro mais detalhado
+                // Corpo principal
+                ctx.fillStyle = '#ff9800';
+                ctx.fillRect(this.x + 10, this.y + 22, 28, 28);
+                
+                // Cabeça (mais arredondada)
+                ctx.fillStyle = '#ff9800';
+                ctx.beginPath();
+                ctx.ellipse(this.x + 24, this.y + 14, 14, 12, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Orelhas pontudas de gato
+                ctx.fillStyle = '#ff9800';
+                ctx.beginPath();
+                ctx.moveTo(this.x + 14, this.y + 8);
+                ctx.lineTo(this.x + 10, this.y + 2);
+                ctx.lineTo(this.x + 18, this.y + 8);
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.moveTo(this.x + 34, this.y + 8);
+                ctx.lineTo(this.x + 30, this.y + 2);
+                ctx.lineTo(this.x + 38, this.y + 8);
+                ctx.fill();
+                
+                // Parte interna das orelhas
+                ctx.fillStyle = '#ffb74d';
+                ctx.beginPath();
+                ctx.moveTo(this.x + 14, this.y + 6);
+                ctx.lineTo(this.x + 12, this.y + 4);
+                ctx.lineTo(this.x + 16, this.y + 7);
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.moveTo(this.x + 34, this.y + 6);
+                ctx.lineTo(this.x + 32, this.y + 4);
+                ctx.lineTo(this.x + 36, this.y + 7);
+                ctx.fill();
+                
+                // Focinho
+                ctx.fillStyle = '#ffb74d';
+                ctx.beginPath();
+                ctx.ellipse(this.x + 24, this.y + 18, 8, 6, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Nariz
+                ctx.fillStyle = '#ff6b6b';
+                ctx.beginPath();
+                ctx.moveTo(this.x + 24, this.y + 16);
+                ctx.lineTo(this.x + 22, this.y + 18);
+                ctx.lineTo(this.x + 26, this.y + 18);
+                ctx.fill();
+                
+                // Olhos
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(this.x + 18, this.y + 12, 5, 5);
+                ctx.fillRect(this.x + 26, this.y + 12, 5, 5);
+                
+                ctx.fillStyle = '#000';
+                ctx.fillRect(this.x + 20, this.y + 13, 2, 3);
+                ctx.fillRect(this.x + 28, this.y + 13, 2, 3);
+                
+                // Bigodes
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 1;
+                // Esquerda
+                ctx.beginPath();
+                ctx.moveTo(this.x + 16, this.y + 16);
+                ctx.lineTo(this.x + 8, this.y + 15);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(this.x + 16, this.y + 18);
+                ctx.lineTo(this.x + 8, this.y + 19);
+                ctx.stroke();
+                // Direita
+                ctx.beginPath();
+                ctx.moveTo(this.x + 32, this.y + 16);
+                ctx.lineTo(this.x + 40, this.y + 15);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(this.x + 32, this.y + 18);
+                ctx.lineTo(this.x + 40, this.y + 19);
+                ctx.stroke();
+                
+                // Chapéu de guerreiro
+                ctx.fillStyle = '#000';
+                ctx.fillRect(this.x + 10, this.y + 4, 28, 4);
+                ctx.fillRect(this.x + 14, this.y, 20, 5);
+                
+                // Capa
+                ctx.fillStyle = '#e91e63';
+                ctx.fillRect(this.x + 6, this.y + 22, 4, 24);
+                ctx.fillRect(this.x + 38, this.y + 22, 4, 24);
+                
+                // Pernas (mais felinas)
+                ctx.fillStyle = '#ff9800';
+                if (this.state === 'walk') {
+                    const offset = Math.sin(this.animFrame) * 3;
+                    // Perna esquerda
+                    ctx.fillRect(this.x + 14, this.y + 50, 7, 12 + offset);
+                    ctx.fillRect(this.x + 13, this.y + 60 + offset, 9, 4);
+                    // Perna direita
+                    ctx.fillRect(this.x + 27, this.y + 50, 7, 12 - offset);
+                    ctx.fillRect(this.x + 26, this.y + 60 - offset, 9, 4);
+                } else {
+                    ctx.fillRect(this.x + 14, this.y + 50, 7, 12);
+                    ctx.fillRect(this.x + 13, this.y + 60, 9, 4);
+                    ctx.fillRect(this.x + 27, this.y + 50, 7, 12);
+                    ctx.fillRect(this.x + 26, this.y + 60, 9, 4);
+                }
+                
+                // Cauda
+                ctx.fillStyle = '#ff9800';
+                const tailX = this.facing > 0 ? this.x + 2 : this.x + 42;
+                const tailCurve = Math.sin(this.animFrame * 0.5) * 5;
+                ctx.beginPath();
+                ctx.moveTo(tailX, this.y + 35);
+                ctx.quadraticCurveTo(tailX - this.facing * 15, this.y + 25 + tailCurve, tailX - this.facing * 10, this.y + 15);
+                ctx.lineWidth = 6;
+                ctx.strokeStyle = '#ff9800';
+                ctx.stroke();
+                
+                // Espada de peixe (CORRIGIDA - agora aponta na direção certa)
+                if (this.attacking) {
+                    // Cabo da espada
+                    ctx.fillStyle = '#8b4513';
+                    const handleX = this.facing > 0 ? this.x + 38 : this.x + 10;
+                    ctx.fillRect(handleX - this.facing * 5, this.y + 28, 10, 4);
+                    
+                    // Lâmina (peixe)
+                    ctx.fillStyle = '#4fc3f7';
+                    const bladeX = this.facing > 0 ? this.x + 43 : this.x - 18;
+                    
+                    // Corpo do peixe
+                    ctx.beginPath();
+                    ctx.ellipse(bladeX + this.facing * 10, this.y + 30, 15, 6, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Cabeça do peixe
+                    ctx.beginPath();
+                    ctx.moveTo(bladeX + this.facing * 23, this.y + 30);
+                    ctx.lineTo(bladeX + this.facing * 28, this.y + 27);
+                    ctx.lineTo(bladeX + this.facing * 28, this.y + 33);
+                    ctx.fill();
+                    
+                    // Cauda do peixe
+                    ctx.fillStyle = '#29b6f6';
+                    ctx.beginPath();
+                    ctx.moveTo(bladeX - this.facing * 5, this.y + 30);
+                    ctx.lineTo(bladeX - this.facing * 10, this.y + 25);
+                    ctx.lineTo(bladeX - this.facing * 10, this.y + 35);
+                    ctx.fill();
+                    
+                    // Olho do peixe
+                    ctx.fillStyle = '#000';
+                    ctx.fillRect(bladeX + this.facing * 20, this.y + 29, 2, 2);
+                    
+                    // Escamas
+                    ctx.fillStyle = '#81d4fa';
+                    for (let i = 0; i < 3; i++) {
+                        ctx.beginPath();
+                        ctx.arc(bladeX + this.facing * (8 + i * 5), this.y + 30, 2, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+
+            getAttackHitbox() {
+                if (!this.attacking) return null;
+                
+                const offsetX = this.facing > 0 ? this.width : -45;
+                return {
+                    x: this.x + offsetX,
+                    y: this.y + 15,
+                    width: 45,
+                    height: 30
+                };
+            }
+        }
+
+        class Enemy extends Entity {
+            constructor(x, y, type = 'basic') {
+                super(x, y, 48, 56);
+                this.type = type;
+                this.patrolLeft = x - 100;
+                this.patrolRight = x + 100;
+                this.moveDirection = 1;
+                this.attackCooldown = 0;
+                
+                // Tipos de inimigo
+                switch(type) {
+                    case 'tank':
+                        this.maxHealth = 60;
+                        this.health = 60;
+                        this.damage = 10;
+                        this.moveSpeed = 50;
+                        break;
+                    case 'fast':
+                        this.maxHealth = 30;
+                        this.health = 30;
+                        this.damage = 8;
+                        this.moveSpeed = 150;
+                        break;
+                    default: // basic
+                        this.maxHealth = 30;
+                        this.health = 30;
+                        this.damage = 10;
+                        this.moveSpeed = 80;
+                }
+            }
+
+            update(deltaTime, player) {
+                super.update(deltaTime);
+
+                if (this.state === 'dead') {
+                    this.vy = 0;
+                    return;
+                }
+
+                // IA simples: patrulha
+                const distToPlayer = Math.abs(player.x - this.x);
+                
+                if (distToPlayer < 300 && player.state !== 'dead') {
+                    // Persegue o jogador
+                    this.moveDirection = player.x > this.x ? 1 : -1;
+                    
+                    // Ataca se perto
+                    if (distToPlayer < 60) {
+                        this.attackCooldown -= deltaTime;
+                        if (this.attackCooldown <= 0) {
+                            this.state = 'attack';
+                            this.attackCooldown = 1.5;
+                        }
+                    }
+                } else {
+                    // Patrulha
+                    if (this.x <= this.patrolLeft) this.moveDirection = 1;
+                    if (this.x >= this.patrolRight) this.moveDirection = -1;
+                }
+
+                this.facing = this.moveDirection;
+                this.vx = this.moveSpeed * this.moveDirection;
+            }
+
+            drawSprite(ctx) {
+                // Cachorro inimigo
+                const color = this.type === 'tank' ? '#795548' : 
+                             this.type === 'fast' ? '#9e9e9e' : '#a1887f';
+                
+                ctx.fillStyle = color;
+                
+                // Corpo
+                ctx.fillRect(this.x + 8, this.y + 20, 32, 26);
+                
+                // Cabeça
+                ctx.fillRect(this.x + 10, this.y + 8, 28, 18);
+                
+                // Orelhas caídas
+                ctx.fillRect(this.x + 6, this.y + 10, 8, 12);
+                ctx.fillRect(this.x + 34, this.y + 10, 8, 12);
+                
+                // Focinho
+                ctx.fillStyle = '#8d6e63';
+                ctx.fillRect(this.x + 16, this.y + 16, 16, 10);
+                
+                // Pernas
+                ctx.fillStyle = color;
+                ctx.fillRect(this.x + 10, this.y + 46, 8, 10);
+                ctx.fillRect(this.x + 22, this.y + 46, 8, 10);
+                ctx.fillRect(this.x + 30, this.y + 46, 8, 10);
+                
+                // Olhos vermelhos
+                ctx.fillStyle = '#f44336';
+                ctx.fillRect(this.x + 18, this.y + 12, 4, 4);
+                ctx.fillRect(this.x + 26, this.y + 12, 4, 4);
+            }
+        }
+
+        class Platform {
+            constructor(x, y, width, height, type = 'normal') {
+                this.x = x;
+                this.y = y;
+                this.width = width;
+                this.height = height;
+                this.type = type;
+            }
+
+            draw(ctx) {
+                if (this.type === 'normal') {
+                    ctx.fillStyle = '#424242';
+                    ctx.fillRect(this.x, this.y, this.width, this.height);
+                    ctx.fillStyle = '#616161';
+                    ctx.fillRect(this.x, this.y, this.width, 3);
+                }
+            }
+        }
+
+        class Coin {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.width = 20;
+                this.height = 20;
+                this.collected = false;
+                this.animFrame = 0;
+            }
+
+            update(deltaTime) {
+                this.animFrame += deltaTime * 5;
+            }
+
+            draw(ctx) {
+                if (this.collected) return;
+                
+                ctx.save();
+                ctx.translate(this.x + 10, this.y + 10);
+                ctx.rotate(this.animFrame);
+                
+                ctx.fillStyle = '#ffd700';
+                ctx.beginPath();
+                ctx.arc(0, 0, 10, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#ffed4e';
+                ctx.beginPath();
+                ctx.arc(-2, -2, 4, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.restore();
+            }
+        }
+
+        // ============ GAME MANAGER ============
+        
+        class Game {
+            constructor() {
+                this.player = null;
+                this.enemies = [];
+                this.platforms = [];
+                this.coins = [];
+                this.background = null;
+                this.nivel = 1;
+                this.pontos = 0;
+                this.moedas = 0;
+                this.checkpoint = {x: 100, y: 400};
+                this.animFrame = 0;
+                
+                this.keys = {};
+                this.setupControls();
+            }
+
+            setupControls() {
+                window.addEventListener('keydown', (e) => {
+                    this.keys[e.key.toLowerCase()] = true;
+                    
+                    if (gameState === 'playing') {
+                        if (e.key === 'p' || e.key === 'Escape') {
+                            pausarJogo();
+                        }
+                        if (e.key === ' ' || e.key === 'ArrowUp') {
+                            this.player.jump();
+                        }
+                        if (e.key === 'z' || e.key === 'x') {
+                            if (this.player.attack()) {
+                                this.checkAttackHits();
+                            }
+                        }
+                    }
+                });
+
+                window.addEventListener('keyup', (e) => {
+                    this.keys[e.key.toLowerCase()] = false;
+                });
+            }
+
+            init() {
+                this.player = new Player(100, 400);
+                this.nivel = progressoJogo?.nivel_atual || 1;
+                this.moedas = progressoJogo?.moedas || 0;
+                this.pontos = progressoJogo?.pontuacao || 0;
+                
+                this.criarNivel();
+                this.atualizarHUD();
+            }
+
+            criarNivel() {
+                this.platforms = [];
+                this.enemies = [];
+                this.coins = [];
+
+                // Layout das plataformas varia por nível
+                const levelLayout = this.nivel % 5;
+                
+                // Chão sempre presente
+                this.platforms.push(new Platform(0, 550, 1000, 50));
+                
+                if (levelLayout === 1) {
+                    // Layout 1: Plataformas escalonadas
+                    this.platforms.push(new Platform(200, 450, 150, 20));
+                    this.platforms.push(new Platform(450, 350, 150, 20));
+                    this.platforms.push(new Platform(700, 450, 150, 20));
+                    this.platforms.push(new Platform(300, 250, 200, 20));
+                    this.platforms.push(new Platform(600, 150, 150, 20));
+                } else if (levelLayout === 2) {
+                    // Layout 2: Plataformas em linha
+                    this.platforms.push(new Platform(100, 400, 120, 20));
+                    this.platforms.push(new Platform(280, 400, 120, 20));
+                    this.platforms.push(new Platform(460, 400, 120, 20));
+                    this.platforms.push(new Platform(640, 400, 120, 20));
+                    this.platforms.push(new Platform(820, 400, 100, 20));
+                    this.platforms.push(new Platform(400, 250, 200, 20));
+                } else if (levelLayout === 3) {
+                    // Layout 3: Plataformas em pirâmide
+                    this.platforms.push(new Platform(450, 450, 100, 20));
+                    this.platforms.push(new Platform(300, 350, 120, 20));
+                    this.platforms.push(new Platform(580, 350, 120, 20));
+                    this.platforms.push(new Platform(150, 250, 100, 20));
+                    this.platforms.push(new Platform(750, 250, 100, 20));
+                    this.platforms.push(new Platform(400, 150, 200, 20));
+                } else if (levelLayout === 4) {
+                    // Layout 4: Plataformas labirinto
+                    this.platforms.push(new Platform(100, 450, 200, 20));
+                    this.platforms.push(new Platform(400, 450, 200, 20));
+                    this.platforms.push(new Platform(700, 450, 200, 20));
+                    this.platforms.push(new Platform(250, 300, 150, 20));
+                    this.platforms.push(new Platform(600, 300, 150, 20));
+                    this.platforms.push(new Platform(400, 150, 200, 20));
+                } else {
+                    // Layout 0: Plataformas zigzag
+                    this.platforms.push(new Platform(150, 450, 120, 20));
+                    this.platforms.push(new Platform(350, 380, 120, 20));
+                    this.platforms.push(new Platform(550, 310, 120, 20));
+                    this.platforms.push(new Platform(750, 380, 120, 20));
+                    this.platforms.push(new Platform(200, 220, 150, 20));
+                    this.platforms.push(new Platform(600, 150, 150, 20));
+                }
+
+                // Inimigos baseados no nível (mais inimigos a cada nível)
+                const enemyCount = Math.min(3 + Math.floor(this.nivel / 2), 8);
+                const enemyTypes = ['basic', 'fast', 'tank'];
+                
+                for (let i = 0; i < enemyCount; i++) {
+                    const x = 250 + i * 150;
+                    const y = 400;
+                    
+                    // A partir do nível 3, começa a ter inimigos mais fortes
+                    let type = 'basic';
+                    if (this.nivel >= 5) {
+                        type = enemyTypes[i % 3];
+                    } else if (this.nivel >= 3) {
+                        type = i % 2 === 0 ? 'basic' : 'fast';
+                    }
+                    
+                    this.enemies.push(new Enemy(x, y, type));
+                }
+
+                // Moedas (mais moedas em níveis mais altos)
+                const coinCount = 10 + Math.floor(this.nivel / 2);
+                for (let i = 0; i < coinCount; i++) {
+                    const x = 100 + i * (800 / coinCount);
+                    const y = 150 + Math.sin(i) * 150 + Math.random() * 50;
+                    this.coins.push(new Coin(x, y));
+                }
+            }
+
+            update(deltaTime) {
+                if (this.player.state === 'dead') {
+                    // Só respawn se realmente morreu
+                    if (!this.playerDeadHandled) {
+                        this.playerDeadHandled = true;
+                        setTimeout(() => {
+                            this.respawn();
+                            this.playerDeadHandled = false;
+                        }, 2000);
+                    }
+                    return;
+                }
+
+                // Input do jogador
+                this.player.vx = 0;
+                if (this.keys['arrowright'] || this.keys['d']) {
+                    this.player.vx = MOVE_SPEED;
+                    this.player.facing = 1;
+                }
+                if (this.keys['arrowleft'] || this.keys['a']) {
+                    this.player.vx = -MOVE_SPEED;
+                    this.player.facing = -1;
+                }
+
+                // Update entities
+                this.player.update(deltaTime);
+                
+                // Wrap around nas bordas da tela (teleporte)
+                if (this.player.x + this.player.width < 0) {
+                    this.player.x = canvas.width;
+                } else if (this.player.x > canvas.width) {
+                    this.player.x = -this.player.width;
+                }
+                
+                this.enemies.forEach(enemy => {
+                    enemy.update(deltaTime, this.player);
+                    if (enemy.state === 'dead') return;
+                    
+                    // Colisão com jogador (apenas quando inimigo está atacando)
+                    if (enemy.state === 'attack' && this.checkCollision(this.player, enemy) && !this.player.invincible) {
+                        this.player.takeDamage(enemy.damage);
+                        this.atualizarHUD();
+                        
+                        // Knockback
+                        const knockbackDir = enemy.x > this.player.x ? -1 : 1;
+                        this.player.vx = knockbackDir * 300;
+                        this.player.vy = -200;
+                    }
+                });
+
+                this.coins.forEach(coin => {
+                    if (!coin.collected && this.checkCollision(this.player, coin)) {
+                        coin.collected = true;
+                        this.moedas++;
+                        this.pontos += 10;
+                        this.atualizarHUD();
+                    }
+                    coin.update(deltaTime);
+                });
+
+                // Física de plataformas
+                this.handlePlatformCollisions();
+
+                // Verifica vitória
+                if (this.enemies.every(e => e.state === 'dead')) {
+                    this.proximoNivel();
+                }
+
+                // Morte por queda
+                if (this.player.y > 650) {
+                    this.player.health = 0;
+                    this.player.state = 'dead';
+                }
+            }
+
+            checkAttackHits() {
+                const hitbox = this.player.getAttackHitbox();
+                if (!hitbox) return;
+
+                this.enemies.forEach(enemy => {
+                    if (enemy.state === 'dead') return;
+                    
+                    if (this.checkCollision(hitbox, enemy)) {
+                        if (enemy.takeDamage(15)) {
+                            this.pontos += 50;
+                            if (enemy.state === 'dead') {
+                                this.pontos += 100;
+                            }
+                            this.atualizarHUD();
+                        }
+                    }
+                });
+            }
+
+            handlePlatformCollisions() {
+                this.player.onGround = false;
+                
+                this.platforms.forEach(platform => {
+                    const playerBottom = this.player.y + this.player.height;
+                    const playerTop = this.player.y;
+                    const platformTop = platform.y;
+                    const platformBottom = platform.y + platform.height;
+                    
+                    // Verifica se o jogador está horizontalmente alinhado com a plataforma
+                    const horizontalOverlap = this.player.x < platform.x + platform.width &&
+                                             this.player.x + this.player.width > platform.x;
+                    
+                    if (horizontalOverlap) {
+                        // Colisão de cima (pousa na plataforma)
+                        if (this.player.vy >= 0 && 
+                            playerBottom >= platformTop && 
+                            playerBottom <= platformTop + 15 &&
+                            this.player.y < platformTop) {
+                            this.player.y = platformTop - this.player.height;
+                            this.player.vy = 0;
+                            this.player.onGround = true;
+                        }
+                        // Colisão de baixo (bate a cabeça) - ATRAVESSA se estiver pulando
+                        else if (this.player.vy < 0 && 
+                                 playerTop <= platformBottom && 
+                                 playerTop >= platformBottom - 15) {
+                            // NÃO BLOQUEIA - permite atravessar
+                        }
+                    }
+                });
+
+                // Inimigos nas plataformas
+                this.enemies.forEach(enemy => {
+                    enemy.onGround = false;
+                    this.platforms.forEach(platform => {
+                        if (this.checkCollision(enemy, platform)) {
+                            if (enemy.vy > 0 && enemy.y + enemy.height - enemy.vy * 0.016 <= platform.y) {
+                                enemy.y = platform.y - enemy.height;
+                                enemy.vy = 0;
+                                enemy.onGround = true;
+                            }
+                        }
+                    });
+                });
+            }
+
+            checkCollision(a, b) {
+                return a.x < b.x + b.width &&
+                       a.x + a.width > b.x &&
+                       a.y < b.y + b.height &&
+                       a.y + a.height > b.y;
+            }
+
+            respawn() {
+                this.player = new Player(this.checkpoint.x, this.checkpoint.y);
+                this.player.health = 100;
+                this.criarNivel(); // Recria os inimigos
+                mostrarMensagem('💀 Você morreu! Respawn no checkpoint...');
+            }
+
+            proximoNivel() {
+                this.nivel++;
+                this.pontos += 500;
+                this.checkpoint = {x: 100, y: 400};
+                
+                const cenarios = ['noturno 🌙', 'dia ensolarado ☀️', 'pôr do sol 🌅', 'tempestade ⛈️'];
+                const cenarioAtual = cenarios[this.nivel % 4];
+                
+                let mensagemBonus = '';
+                if (this.nivel % 5 === 0) {
+                    mensagemBonus = '\n🎉 MARCO DE 5 NÍVEIS! +1000 PONTOS BÔNUS!';
+                    this.pontos += 1000;
+                }
+                
+                mostrarMensagem(`✨ Nível ${this.nivel} completo! +500 pontos\n🗺️ Próximo cenário: ${cenarioAtual}${mensagemBonus}`);
+                
+                setTimeout(() => {
+                    this.criarNivel();
+                    this.player.x = 100;
+                    this.player.y = 400;
+                    this.player.health = this.player.maxHealth;
+                    this.atualizarHUD();
+                    this.salvarProgresso();
+                }, 3000);
+            }
+
+            atualizarHUD() {
+                document.getElementById('health-fill').style.width = 
+                    (this.player.health / this.player.maxHealth * 100) + '%';
+                document.getElementById('moedas-count').textContent = this.moedas;
+                document.getElementById('pontos-count').textContent = this.pontos;
+                document.getElementById('nivel-count').textContent = this.nivel;
+            }
+
+            salvarProgresso() {
+                if (!jogadorLogado) return;
+
+                fetch('salvar_progresso.php', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                    body: `nivel=${this.nivel}&pontuacao=${this.pontos}&moedas=${this.moedas}&checkpoint_x=${this.checkpoint.x}&checkpoint_y=${this.checkpoint.y}`
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.sucesso) {
+                        console.log('Progresso salvo!');
+                    }
+                });
+            }
+
+            draw() {
+                // Limpa canvas
+                ctx.fillStyle = '#1a1a2e';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Cenário de fundo
+                this.drawBackground();
+
+                // Plataformas
+                this.platforms.forEach(p => p.draw(ctx));
+
+                // Moedas
+                this.coins.forEach(c => c.draw(ctx));
+
+                // Inimigos
+                this.enemies.forEach(e => e.draw(ctx));
+
+                // Jogador
+                this.player.draw(ctx);
+            }
+
+            drawBackground() {
+                const scenarioType = this.nivel % 4;
+                
+                if (scenarioType === 1) {
+                    // Cenário 1: Noite pós-guerra (original)
+                    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                    gradient.addColorStop(0, '#2a1a2e');
+                    gradient.addColorStop(1, '#1a1a2e');
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    // Destroços e ruínas
+                    ctx.fillStyle = 'rgba(100, 100, 100, 0.3)';
+                    ctx.fillRect(50, 250, 80, 300);
+                    ctx.fillRect(300, 200, 100, 350);
+                    ctx.fillRect(700, 180, 120, 370);
+                    
+                    // Janelas quebradas
+                    ctx.fillStyle = 'rgba(255, 100, 100, 0.2)';
+                    for (let i = 0; i < 3; i++) {
+                        ctx.fillRect(60 + i * 20, 270 + i * 40, 15, 20);
+                        ctx.fillRect(720 + i * 25, 200 + i * 50, 18, 25);
+                    }
+
+                    // Fumaça/névoa
+                    ctx.fillStyle = 'rgba(150, 150, 150, 0.1)';
+                    ctx.fillRect(0, 100, canvas.width, 150);
+
+                    // Crateras no chão
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+                    ctx.beginPath();
+                    ctx.ellipse(250, 540, 60, 20, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.ellipse(600, 540, 80, 25, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                } else if (scenarioType === 2) {
+                    // Cenário 2: Dia ensolarado
+                    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                    gradient.addColorStop(0, '#87CEEB');
+                    gradient.addColorStop(1, '#E0F6FF');
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    // Sol
+                    ctx.fillStyle = '#FFD700';
+                    ctx.beginPath();
+                    ctx.arc(150, 100, 50, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Raios de sol
+                    ctx.fillStyle = 'rgba(255, 215, 0, 0.3)';
+                    for (let i = 0; i < 8; i++) {
+                        ctx.save();
+                        ctx.translate(150, 100);
+                        ctx.rotate((Math.PI / 4) * i + this.animFrame * 0.01);
+                        ctx.fillRect(-5, -80, 10, 60);
+                        ctx.restore();
+                    }
+
+                    // Nuvens
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                    this.drawCloud(250, 80, 60);
+                    this.drawCloud(500, 120, 80);
+                    this.drawCloud(750, 90, 70);
+
+                    // Grama
+                    ctx.fillStyle = '#90EE90';
+                    ctx.fillRect(0, 540, canvas.width, 20);
+                    
+                    // Flores
+                    for (let i = 0; i < 15; i++) {
+                        const x = i * 70 + 20;
+                        ctx.fillStyle = ['#FF69B4', '#FFD700', '#FF6347'][i % 3];
+                        ctx.beginPath();
+                        ctx.arc(x, 545, 5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#228B22';
+                        ctx.fillRect(x - 1, 545, 2, 15);
+                    }
+
+                    // Árvores ao fundo
+                    ctx.fillStyle = 'rgba(139, 69, 19, 0.5)';
+                    ctx.fillRect(100, 350, 30, 200);
+                    ctx.fillRect(800, 380, 35, 170);
+                    ctx.fillStyle = 'rgba(34, 139, 34, 0.5)';
+                    ctx.beginPath();
+                    ctx.arc(115, 340, 50, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(817, 370, 55, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                } else if (scenarioType === 3) {
+                    // Cenário 3: Tarde/Pôr do sol
+                    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                    gradient.addColorStop(0, '#FF6B35');
+                    gradient.addColorStop(0.5, '#FF8C42');
+                    gradient.addColorStop(1, '#FFA500');
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    // Sol no horizonte
+                    ctx.fillStyle = '#FF4500';
+                    ctx.beginPath();
+                    ctx.arc(500, 400, 80, 0, Math.PI);
+                    ctx.fill();
+
+                    // Silhuetas de prédios
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+                    ctx.fillRect(50, 300, 100, 250);
+                    ctx.fillRect(200, 250, 80, 300);
+                    ctx.fillRect(350, 280, 120, 270);
+                    ctx.fillRect(550, 270, 90, 280);
+                    ctx.fillRect(700, 320, 110, 230);
+                    ctx.fillRect(850, 290, 100, 260);
+
+                    // Janelas iluminadas
+                    ctx.fillStyle = '#FFFF00';
+                    for (let building = 0; building < 6; building++) {
+                        const bx = [50, 200, 350, 550, 700, 850][building];
+                        const by = [300, 250, 280, 270, 320, 290][building];
+                        for (let i = 0; i < 4; i++) {
+                            for (let j = 0; j < 3; j++) {
+                                if (Math.random() > 0.3) {
+                                    ctx.fillRect(bx + 10 + j * 25, by + 20 + i * 40, 15, 20);
+                                }
+                            }
+                        }
+                    }
+
+                    // Nuvens alaranjadas
+                    ctx.fillStyle = 'rgba(255, 140, 0, 0.4)';
+                    this.drawCloud(200, 100, 70);
+                    this.drawCloud(600, 80, 90);
+                    this.drawCloud(850, 120, 60);
+                    
+                } else {
+                    // Cenário 4: Chuva
+                    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                    gradient.addColorStop(0, '#4A5568');
+                    gradient.addColorStop(1, '#2D3748');
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    // Nuvens escuras
+                    ctx.fillStyle = 'rgba(100, 100, 120, 0.6)';
+                    this.drawCloud(150, 60, 100);
+                    this.drawCloud(400, 80, 120);
+                    this.drawCloud(700, 70, 110);
+                    this.drawCloud(900, 90, 90);
+
+                    // Relâmpagos ocasionais
+                    if (Math.random() > 0.97) {
+                        ctx.strokeStyle = '#FFFFFF';
+                        ctx.lineWidth = 3;
+                        const lx = Math.random() * canvas.width;
+                        ctx.beginPath();
+                        ctx.moveTo(lx, 0);
+                        ctx.lineTo(lx + 20, 100);
+                        ctx.lineTo(lx - 10, 150);
+                        ctx.lineTo(lx + 15, 250);
+                        ctx.stroke();
+                    }
+
+                    // Chuva
+                    ctx.strokeStyle = 'rgba(174, 194, 224, 0.5)';
+                    ctx.lineWidth = 1;
+                    for (let i = 0; i < 150; i++) {
+                        const x = (i * 15 + this.animFrame * 100) % canvas.width;
+                        const y = (i * 23 + this.animFrame * 300) % canvas.height;
+                        ctx.beginPath();
+                        ctx.moveTo(x, y);
+                        ctx.lineTo(x - 5, y + 20);
+                        ctx.stroke();
+                    }
+
+                    // Prédios escuros
+                    ctx.fillStyle = 'rgba(50, 50, 70, 0.7)';
+                    ctx.fillRect(80, 280, 90, 270);
+                    ctx.fillRect(250, 320, 110, 230);
+                    ctx.fillRect(450, 290, 100, 260);
+                    ctx.fillRect(650, 310, 95, 240);
+                    ctx.fillRect(820, 270, 120, 280);
+
+                    // Poças no chão
+                    ctx.fillStyle = 'rgba(100, 150, 200, 0.3)';
+                    ctx.beginPath();
+                    ctx.ellipse(200, 545, 50, 10, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.ellipse(500, 545, 70, 12, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.ellipse(750, 545, 60, 11, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                this.animFrame = (this.animFrame || 0) + 0.01;
+            }
+            
+            drawCloud(x, y, size) {
+                ctx.beginPath();
+                ctx.arc(x, y, size * 0.5, 0, Math.PI * 2);
+                ctx.arc(x + size * 0.4, y, size * 0.4, 0, Math.PI * 2);
+                ctx.arc(x - size * 0.4, y, size * 0.4, 0, Math.PI * 2);
+                ctx.arc(x + size * 0.2, y - size * 0.3, size * 0.35, 0, Math.PI * 2);
+                ctx.arc(x - size * 0.2, y - size * 0.3, size * 0.35, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // ============ GAME LOOP ============
+
+        let game = new Game();
+
+        function gameLoop(currentTime) {
+            const deltaTime = Math.min((currentTime - lastTime) / 1000, 0.1);
+            lastTime = currentTime;
+
+            if (gameState === 'playing') {
+                game.update(deltaTime);
+                game.draw();
+            }
+
+            animationId = requestAnimationFrame(gameLoop);
+        }
+
+        // ============ FUNÇÕES DE UI ============
+
+        function mostrarLogin() {
+            document.getElementById('login-cadastro').style.display = 'block';
+            document.getElementById('form-titulo').textContent = 'Login';
+        }
+
+        function voltarMenu() {
+            document.getElementById('login-cadastro').style.display = 'none';
+        }
+
+        function mostrarControles() {
+            const msg = `
+                🎮 CONTROLES:
+                
+                ← → ou A D = Mover
+                ↑ ou Espaço = Pular (pressione 2x para pulo duplo)
+                Z ou X = Atacar com espada de peixe
+                P ou ESC = Pausar
+                
+                🎯 OBJETIVO:
+                Derrote todos os cachorros para avançar de nível!
+                Colete moedas para aumentar sua pontuação.
+                
+                💡 DICAS:
+                - Atravesse plataformas pulando por baixo!
+                - Sair da tela te leva pro outro lado!
+                - Inimigos só machucam quando atacam!
+            `;
+            mostrarMensagem(msg);
+        }
+
+        function mostrarMensagem(texto) {
+            const msg = document.getElementById('mensagem');
+            msg.innerHTML = texto.replace(/\n/g, '<br>');
+            msg.style.display = 'block';
+            
+            setTimeout(() => {
+                msg.style.display = 'none';
+            }, 3000);
+        }
+
+        async function fazerLogin() {
+            const usuario = document.getElementById('usuario').value.trim();
+            const senha = document.getElementById('senha').value;
+
+            if (!usuario || !senha) {
+                mostrarMensagem('Preencha todos os campos!');
+                return;
+            }
+
+            try {
+                const response = await fetch('auth.php', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                    body: `acao=login&usuario=${encodeURIComponent(usuario)}&senha=${encodeURIComponent(senha)}`
+                });
+
+                const data = await response.json();
+
+                if (data.sucesso) {
+                    jogadorLogado = data.usuario || usuario;
+                    progressoJogo = data.progresso;
+                    
+                    document.getElementById('login-cadastro').style.display = 'none';
+                    iniciarJogo();
+                } else {
+                    mostrarMensagem(data.mensagem);
+                }
+            } catch (error) {
+                mostrarMensagem('Erro ao conectar com o servidor!');
+                console.error(error);
+            }
+        }
+
+        async function fazerCadastro() {
+            const usuario = document.getElementById('usuario').value.trim();
+            const senha = document.getElementById('senha').value;
+
+            if (!usuario || !senha) {
+                mostrarMensagem('Preencha todos os campos!');
+                return;
+            }
+
+            if (usuario.length < 3) {
+                mostrarMensagem('Usuário deve ter no mínimo 3 caracteres!');
+                return;
+            }
+
+            if (senha.length < 6) {
+                mostrarMensagem('Senha deve ter no mínimo 6 caracteres!');
+                return;
+            }
+
+            try {
+                const response = await fetch('auth.php', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                    body: `acao=cadastrar&usuario=${encodeURIComponent(usuario)}&senha=${encodeURIComponent(senha)}`
+                });
+
+                const data = await response.json();
+
+                if (data.sucesso) {
+                    mostrarMensagem(data.mensagem + ' Agora faça login!');
+                    document.getElementById('senha').value = '';
+                } else {
+                    mostrarMensagem(data.mensagem);
+                }
+            } catch (error) {
+                mostrarMensagem('Erro ao conectar com o servidor!');
+                console.error(error);
+            }
+        }
+
+        function iniciarJogo() {
+            document.getElementById('menu-principal').style.display = 'none';
+            document.getElementById('game-canvas').style.display = 'block';
+            document.getElementById('hud').style.display = 'block';
+            document.getElementById('controls-info').style.display = 'block';
+            
+            gameState = 'playing';
+            game.init();
+            
+            if (animationId) cancelAnimationFrame(animationId);
+            lastTime = performance.now();
+            gameLoop(lastTime);
+
+            mostrarMensagem(`Bem-vindo, ${jogadorLogado}! 🐱⚔️`);
+        }
+
+        function pausarJogo() {
+            gameState = 'paused';
+            document.getElementById('menu-pausa').style.display = 'block';
+        }
+
+        function continuarJogo() {
+            gameState = 'playing';
+            document.getElementById('menu-pausa').style.display = 'none';
+            lastTime = performance.now();
+        }
+
+        function reiniciarJogo() {
+            game.player.health = game.player.maxHealth;
+            game.player.x = game.checkpoint.x;
+            game.player.y = game.checkpoint.y;
+            game.player.state = 'idle';
+            
+            continuarJogo();
+            mostrarMensagem('Jogo reiniciado!');
+        }
+
+        function voltarMenuPrincipal() {
+            game.salvarProgresso();
+            
+            gameState = 'menu';
+            document.getElementById('menu-pausa').style.display = 'none';
+            document.getElementById('game-canvas').style.display = 'none';
+            document.getElementById('hud').style.display = 'none';
+            document.getElementById('controls-info').style.display = 'none';
+            document.getElementById('menu-principal').style.display = 'flex';
+            
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+        }
+
+        // Auto-save a cada 30 segundos
+        setInterval(() => {
+            if (gameState === 'playing' && jogadorLogado) {
+                game.salvarProgresso();
+            }
+        }, 30000);
+    </script>
+</body>
+</html>
